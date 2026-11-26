@@ -14,8 +14,10 @@ type ProductoBase struct {
 }
 
 func (p ProductoBase) MostrarInfo() string {
-	return fmt.Sprintf("ID: %d | Nombre: %s | Precio: %.2f | Cantidad: %d",
-		p.ID, p.Nombre, p.Precio, p.Cantidad)
+	return fmt.Sprintf(
+		"ID:       %d\nNombre:   %s\nPrecio:   $%.2f\nCantidad: %d unidades",
+		p.ID, p.Nombre, p.Precio, p.Cantidad,
+	)
 }
 
 type Electronico struct {
@@ -24,7 +26,10 @@ type Electronico struct {
 }
 
 func (e Electronico) MostrarInfo() string {
-	return fmt.Sprintf("%s | Garantía: %d meses", e.ProductoBase.MostrarInfo(), e.GarantiaMeses)
+	return fmt.Sprintf(
+		"%s\nGarantía: %d meses",
+		e.ProductoBase.MostrarInfo(), e.GarantiaMeses,
+	)
 }
 
 type Alimento struct {
@@ -33,47 +38,76 @@ type Alimento struct {
 }
 
 func (a Alimento) MostrarInfo() string {
-	return fmt.Sprintf("%s | Expira: %s", a.ProductoBase.MostrarInfo(), a.FechaExpiracion)
+	return fmt.Sprintf(
+		"%s\nExpira:   %s",
+		a.ProductoBase.MostrarInfo(), a.FechaExpiracion,
+	)
 }
 
 func NuevoProductoElectronico(id int, nombre string, precio float64, cantidad int, garantia int) Electronico {
 	return Electronico{
-		ProductoBase:  ProductoBase{ID: id, Nombre: nombre, Precio: precio, Cantidad: cantidad},
+		ProductoBase: ProductoBase{
+			ID:       id,
+			Nombre:   nombre,
+			Precio:   precio,
+			Cantidad: cantidad,
+		},
 		GarantiaMeses: garantia,
 	}
 }
 
 func NuevoProductoAlimento(id int, nombre string, precio float64, cantidad int, fechaExp string) Alimento {
 	return Alimento{
-		ProductoBase:    ProductoBase{ID: id, Nombre: nombre, Precio: precio, Cantidad: cantidad},
+		ProductoBase: ProductoBase{
+			ID:       id,
+			Nombre:   nombre,
+			Precio:   precio,
+			Cantidad: cantidad,
+		},
 		FechaExpiracion: fechaExp,
 	}
 }
 
 type Inventario struct {
-	productos []InformacionProducto
+	Productos []InformacionProducto
+}
+
+func NuevoInventario() Inventario {
+	return Inventario{
+		Productos: []InformacionProducto{},
+	}
 }
 
 func (inv *Inventario) AgregarProducto(p InformacionProducto) {
-	inv.productos = append(inv.productos, p)
+	inv.Productos = append(inv.Productos, p)
+	fmt.Println("Producto agregado correctamente.")
 }
 
 func (inv Inventario) ListarProductos() {
-	if len(inv.productos) == 0 {
-		fmt.Println("Inventario vacío.")
+	if len(inv.Productos) == 0 {
+		fmt.Println("El inventario está vacío.")
 		return
 	}
-	fmt.Println("=== LISTA DE PRODUCTOS ===")
-	for i, p := range inv.productos {
-		fmt.Printf("%d. %s\n", i+1, p.MostrarInfo())
+	fmt.Println("===== INVENTARIO =====")
+	for _, p := range inv.Productos {
+		fmt.Println(p.MostrarInfo())
+		fmt.Println("----------------------")
 	}
 }
 
 func main() {
-	inv := &Inventario{}
+	inventario := NuevoInventario()
 
-	inv.AgregarProducto(NuevoProductoElectronico(1, "Laptop", 3500.50, 10, 24))
-	inv.AgregarProducto(NuevoProductoAlimento(2, "Leche", 4.25, 50, "2026-12-01"))
+	laptop := NuevoProductoElectronico(1, "Laptop", 850.50, 10, 24)
+	mouse := NuevoProductoElectronico(2, "Mouse", 15.99, 50, 12)
+	leche := NuevoProductoAlimento(3, "Leche", 1.25, 100, "2026-12-15")
+	pan := NuevoProductoAlimento(4, "Pan", 0.50, 200, "2026-11-30")
 
-	inv.ListarProductos()
+	inventario.AgregarProducto(laptop)
+	inventario.AgregarProducto(mouse)
+	inventario.AgregarProducto(leche)
+	inventario.AgregarProducto(pan)
+
+	fmt.Println()
+	inventario.ListarProductos()
 }
