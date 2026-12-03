@@ -8,80 +8,56 @@ import (
 	"strings"
 )
 
-func maximo(numeros []int, canal chan int) {
-	max := numeros[0]
-	for _, n := range numeros {
+func maximo(nums []int, c chan<- int) {
+	max := nums[0]
+	for _, n := range nums {
 		if n > max {
 			max = n
 		}
 	}
-	canal <- max
+	c <- max
 }
 
-func producto(numeros []int, canal chan int) {
-	resultado := 1
-	for _, n := range numeros {
-		resultado *= n
+func producto(nums []int, c chan<- int) {
+	p := 1
+	for _, n := range nums {
+		p *= n
 	}
-	canal <- resultado
+	c <- p
 }
 
-func contarPares(numeros []int, canal chan int) {
-	pares := 0
-	for _, n := range numeros {
+func pares(nums []int, c chan<- int) {
+	total := 0
+	for _, n := range nums {
 		if n%2 == 0 {
-			pares++
+			total++
 		}
 	}
-	canal <- pares
-}
-
-func leerNumeros() []int {
-	lector := bufio.NewReader(os.Stdin)
-	for {
-		fmt.Print("Ingresa los números separados por espacios: ")
-		linea, _ := lector.ReadString('\n')
-		partes := strings.Fields(linea)
-
-		var numeros []int
-		valido := true
-		for _, p := range partes {
-			n, err := strconv.Atoi(p)
-			if err != nil {
-				fmt.Printf("\"%s\" no es un número entero. Inténtalo de nuevo.\n", p)
-				valido = false
-				break
-			}
-			numeros = append(numeros, n)
-		}
-
-		if valido && len(numeros) > 0 {
-			return numeros
-		}
-		if valido {
-			fmt.Println("La lista está vacía. Inténtalo de nuevo.")
-		}
-	}
+	c <- total
 }
 
 func main() {
-	numeros := leerNumeros()
+	fmt.Print("Ingresa los números separados por espacios: ")
+	linea, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 
-	canalMaximo := make(chan int)
-	canalProducto := make(chan int)
-	canalPares := make(chan int)
+	var nums []int
+	for _, p := range strings.Fields(linea) {
+		if n, err := strconv.Atoi(p); err == nil {
+			nums = append(nums, n)
+		}
+	}
+	if len(nums) == 0 {
+		fmt.Println("No ingresaste números válidos.")
+		return
+	}
 
-	go maximo(numeros, canalMaximo)
-	go producto(numeros, canalProducto)
-	go contarPares(numeros, canalPares)
+	cMax, cProd, cPares := make(chan int), make(chan int), make(chan int)
 
-	resultadoMaximo := <-canalMaximo
-	resultadoProducto := <-canalProducto
-	resultadoPares := <-canalPares
+	go maximo(nums, cMax)
+	go producto(nums, cProd)
+	go pares(nums, cPares)
 
-	fmt.Println("\n--- Resultados ---")
-	fmt.Println("Lista ingresada:", numeros)
-	fmt.Println("Máximo:", resultadoMaximo)
-	fmt.Println("Producto:", resultadoProducto)
-	fmt.Println("Cantidad de pares:", resultadoPares)
+	fmt.Println("Máximo:", <-cMax)
+	fmt.Println("Producto:", <-cProd)
+	fmt.Println("Pares:", <-cPares)
 }
