@@ -1,12 +1,6 @@
 package main
 
-import (
-	"bufio"
-	"fmt"
-	"os"
-	"strconv"
-	"strings"
-)
+import "fmt"
 
 func maximo(nums []int, c chan<- int) {
 	max := nums[0]
@@ -37,18 +31,19 @@ func pares(nums []int, c chan<- int) {
 }
 
 func main() {
-	fmt.Print("Ingresa los números separados por espacios: ")
-	linea, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+	var cantidad int
+	fmt.Print("¿Cuántos números vas a ingresar? ")
+	fmt.Scan(&cantidad)
 
-	var nums []int
-	for _, p := range strings.Fields(linea) {
-		if n, err := strconv.Atoi(p); err == nil {
-			nums = append(nums, n)
-		}
-	}
-	if len(nums) == 0 {
-		fmt.Println("No ingresaste números válidos.")
+	if cantidad <= 0 {
+		fmt.Println("Debes ingresar al menos un número.")
 		return
+	}
+
+	nums := make([]int, cantidad)
+	for i := 0; i < cantidad; i++ {
+		fmt.Print("Número ", i+1, ": ")
+		fmt.Scan(&nums[i])
 	}
 
 	cMax, cProd, cPares := make(chan int), make(chan int), make(chan int)
